@@ -57,9 +57,33 @@ python3 bench_ups_2027_cliff.py my_warehouse_cartons.csv
 
 ---
 
+## FedEx Jan 18, 2027 Cubic Cliff + Multi-Order CSV & 3D Split-Carton Auditor (`fedex_jan18_cubic_cliff_audit.py`)
+
+Audit both the **Dec 21, 2026 UPS** and **Jan 18, 2027 FedEx** `> 10,368 in³` / `L > 48"` / `2nd > 30"` / `L+G > 105"` cliffs — offline or live with your negotiated carrier discount (`--discount`):
+
+```bash
+# 1. Pure offline geometric cliff & USPS Cubic screener ($0, zero network calls)
+python3 fedex_jan18_cubic_cliff_audit.py --offline sample_cartons.csv
+
+# 2. Live 3D split-carton arbitrage check at a 35% negotiated 3PL UPS/FedEx discount
+python3 fedex_jan18_cubic_cliff_audit.py --discount 35 --zone 5
+
+# 3. Live per-order 3D CSV audit with 11/11 physics/accounting invariants
+python3 fedex_jan18_cubic_cliff_audit.py --csv sample_orders_2027_cliff.csv --discount 35 --zone 5 --volume 5000
+```
+
+Verified live sample output on `sample_orders_2027_cliff.csv` (12 orders, Zone 5, 35% negotiated discount):
+- **12/12 orders solved & 11/11 invariants passed** (`38–254 µs` per order)
+- `ORD-2027-02` (Blender + 2 Glass Pitchers): 3-box split arbitrage saves **$10.91 (14.7% net)** in `247 µs`
+- `ORD-2027-04` (4× Ceramic Mugs): right-sized to `US-121208` saves **$10.14 (48.4% net)** in `106 µs`
+- `ORD-2027-12` (Espresso Grinder + Tamp Station): right-sized to `US-181410` saves **$19.86 (43.1% net)** in `69 µs`
+- **Mean net savings:** **$3.42/order** (**$205,200/yr** projected at `5,000` orders/mo)
+
+---
+
 ## Embed the Pure-Rust 3D Cartonization Engine
 
-Behind these live benchmarks is **PackOpt** (`https://packopt.xyz`) — a deterministic pure-Rust 3D bin-packing, multi-carrier DIM/Cubic rating, Pallet Ti-Hi, and EU PPWR Art. 24 engine (~34 µs median solve across 32,945 real Olist SKUs, 11 runtime physics/accounting invariants, `<50 MB` RAM, zero LLM spend):
+Behind these live benchmarks is **PackOpt** (`https://packopt.xyz`) — a deterministic pure-Rust 3D bin-packing, multi-carrier DIM/Cubic rating, Pallet Ti-Hi, and EU PPWR Art. 24 engine (**1,297,288 real-SKU orders / 972,681 3D solves verified on 32,945 measured Kaggle Olist SKUs in 17.68 s with `0` invariant failures, `98 MB` peak RSS, `375K–602K` unmodified real Olist orders/sec, and `$8.86M` / `17.43%` net savings across 1,000,000 multi-item US baskets**; see [Live Benchmarks](https://packopt.xyz/benchmarks/2027-parcel-cartonization)):
 - **Free Developer API / MCP:** 100 live solves/mo (`$0/mo`, OpenAPI 3.1 at [`/openapi.json`](https://packopt.xyz/openapi.json))
 - **One-Time Box-Fleet CSV Blueprint:** `$49` one-time (order-level assignment CSV + optimal K-box stock plan + 2-page CFO PDF)
 - **For 3PLs, WMS & Shipping SaaS Teams:** `$1,500` one-time self-hosted OEM source license (zero per-call royalties) or `$2,500` full asset acquisition — see the live technical data room at **[packopt.xyz/acquire](https://packopt.xyz/acquire)**.
