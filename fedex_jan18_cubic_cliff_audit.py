@@ -75,36 +75,50 @@ def post_json(url: str, payload: dict) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
+DEFAULT_SAMPLE_CARTONS = [
+    {"label": "Long Golf/Curtain Box", "length_in": "50", "width_in": "10", "height_in": "10", "weight_lb": "14.0", "zone": "5"},
+    {"label": "Ski/Pole Tube", "length_in": "49", "width_in": "8", "height_in": "8", "weight_lb": "9.0", "zone": "5"},
+    {"label": "Wide Apparel/Mirror Box", "length_in": "34", "width_in": "31", "height_in": "8", "weight_lb": "12.0", "zone": "5"},
+    {"label": "Bulky L+G > 105 in Box", "length_in": "36", "width_in": "22", "height_in": "16", "weight_lb": "18.0", "zone": "5"},
+    {"label": "Classic DIM-139 Trap", "length_in": "16.25", "width_in": "12.25", "height_in": "10.25", "weight_lb": "4.5", "zone": "5"},
+    {"label": "Right-Sized Compact Carton", "length_in": "12.3", "width_in": "8.3", "height_in": "9.5", "weight_lb": "4.5", "zone": "5"},
+]
+
+
 def run_offline_screener(cartons_csv: Path) -> None:
     print("# Offline 2027 UPS (Dec 21) & FedEx (Jan 18) AHS-Dim / Cubic Cliff Screener ($0, 0 network calls)\n")
     print("| Carton | Outer (in) | Cubic (in³) | L+G (in) | Actual (lb) | DIM-139 (lb) | 2027 Cliff Triggers |")
     print("| --- | --- | ---: | ---: | ---: | ---: | --- |")
-    with cartons_csv.open(newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            dims = sorted([float(row["length_in"]), float(row["width_in"]), float(row["height_in"])], reverse=True)
-            l_in, w_in, h_in = dims
-            wt_lb = float(row["weight_lb"])
-            cubic_in3 = l_in * w_in * h_in
-            lg = l_in + 2.0 * (w_in + h_in)
-            dim_lb = math.ceil(cubic_in3 / 139.0)
-            flags: list[str] = []
-            if l_in > 48.0:
-                flags.append("AHS-Dim L>48\" (50 lb min)")
-            if w_in > 30.0:
-                flags.append("AHS-Dim 2nd>30\" (50 lb min)")
-            if lg > 105.0:
-                flags.append("AHS-Dim L+G>105\" (50 lb min)")
-            if cubic_in3 > 10368.0:
-                flags.append("FedEx/UPS Cubic >10,368 in³")
-            elif cubic_in3 / 1728.0 <= 0.50 and l_in <= 18.0 and wt_lb <= 20.0:
-                tier = math.ceil((cubic_in3 / 1728.0) * 10.0) / 10.0
-                flags.append(f"USPS Cubic eligible (Tier {tier:.1f})")
-            if not flags:
-                flags.append("Standard DIM-139")
-            print(
-                f"| {row['label']} | `{l_in:g}×{w_in:g}×{h_in:g}` | {cubic_in3:,.0f} | {lg:.1f} | "
-                f"{wt_lb:g} | {dim_lb} | {'; '.join(flags)} |"
-            )
+    if cartons_csv.exists():
+        with cartons_csv.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+    else:
+        rows = DEFAULT_SAMPLE_CARTONS
+    for row in rows:
+        dims = sorted([float(row["length_in"]), float(row["width_in"]), float(row["height_in"])], reverse=True)
+        l_in, w_in, h_in = dims
+        wt_lb = float(row["weight_lb"])
+        cubic_in3 = l_in * w_in * h_in
+        lg = l_in + 2.0 * (w_in + h_in)
+        dim_lb = math.ceil(cubic_in3 / 139.0)
+        flags: list[str] = []
+        if l_in > 48.0:
+            flags.append("AHS-Dim L>48\" (50 lb min)")
+        if w_in > 30.0:
+            flags.append("AHS-Dim 2nd>30\" (50 lb min)")
+        if lg > 105.0:
+            flags.append("AHS-Dim L+G>105\" (50 lb min)")
+        if cubic_in3 > 10368.0:
+            flags.append("FedEx/UPS Cubic >10,368 in³")
+        elif cubic_in3 / 1728.0 <= 1.00 and l_in <= 18.0 and wt_lb <= 20.0:
+            tier = math.ceil((cubic_in3 / 1728.0) * 10.0) / 10.0
+            flags.append(f"USPS GA Cubic eligible (Tier {tier:.1f})")
+        if not flags:
+            flags.append("Standard DIM-139")
+        print(
+            f"| {row['label']} | `{l_in:g}×{w_in:g}×{h_in:g}` | {cubic_in3:,.0f} | {lg:.1f} | "
+            f"{wt_lb:g} | {dim_lb} | {'; '.join(flags)} |"
+        )
 
 
 def solve_order(order: dict, discount_pct: int, zone: int) -> dict:

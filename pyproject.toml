@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "packopt-2027-cliff-audit"
+version = "1.1.0"
+description = "Zero-dependency CLI benchmarking UPS (Dec 21, 2026) & FedEx (Jan 18, 2027) 50-lb AHS-Dim / 10,368 in^3 cubic cliffs and 3D split-carton arbitrage."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Alex Koval", email = "support@packopt.xyz" }]
+keywords = ["ups", "fedex", "usps-cubic", "dim-weight", "ahs-dim", "cartonization", "3pl", "logistics", "packopt"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business",
+]
+
+[project.urls]
+Homepage = "https://packopt.xyz/calculators/ups-ahs-2027"
+Repository = "https://github.com/bittee/ups-2027-50lb-ahs-cliff-benchmark"
+"Live Data Room" = "https://packopt.xyz/acquire"
+
+[project.scripts]
+packopt-ups-cliff = "bench_ups_2027_cliff:main"
+packopt-fedex-cliff = "fedex_jan18_cubic_cliff_audit:main"
+
+[tool.setuptools]
+py-modules = ["bench_ups_2027_cliff", "fedex_jan18_cubic_cliff_audit"]

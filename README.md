@@ -10,6 +10,19 @@ Reproducible, zero-dependency Python benchmark quantifying the **December 21, 20
 
 ---
 
+## 1-Line Install & Run (`uvx` / `pip`, Zero Dependencies)
+
+```bash
+# Screen cartons offline for UPS Dec 21 & FedEx Jan 18 50-lb AHS-Dim + USPS Cubic cliffs
+uvx --from git+https://github.com/bittee/ups-2027-50lb-ahs-cliff-benchmark.git packopt-fedex-cliff --offline
+
+# Or install both CLIs (`packopt-fedex-cliff` and `packopt-ups-cliff`)
+pip install git+https://github.com/bittee/ups-2027-50lb-ahs-cliff-benchmark.git
+packopt-fedex-cliff --discount 35 --zone 5
+```
+
+---
+
 ## What Changes on Dec 21, 2026 (UPS) & Jan 2027 (FedEx)?
 
 Any parcel triggering **Additional Handling — Dimensions (AHS-Dim)** faces a **50 lb minimum billable weight** (up from 40 lb) plus AHS surcharge (`+$39.75` residential/zone 5 retail tier) and fuel:
